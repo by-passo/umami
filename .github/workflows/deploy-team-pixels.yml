@@ -11,10 +11,10 @@ permissions:
 
 concurrency:
   group: passo-umami-team-pixels
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
-  IMAGE_TAG: ghcr.io/by-passo/umami:team-pixels-80b3b50
+  IMAGE_TAG: ghcr.io/by-passo/umami:team-pixels-${{ github.sha }}
 
 jobs:
   build:
@@ -32,10 +32,10 @@ jobs:
             runner: ubuntu-24.04-arm
 
     steps:
-      - name: Check out the tested application revision
+      - name: Check out the exact deployment revision
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          ref: 80b3b50b9c9377eeb09fcd839e82a2171ab71f7c
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Docker Buildx
@@ -59,7 +59,7 @@ jobs:
           tags: ${{ env.IMAGE_TAG }}-${{ matrix.arch }}-${{ github.run_id }}
           labels: |
             org.opencontainers.image.source=https://github.com/by-passo/umami
-            org.opencontainers.image.revision=80b3b50b9c9377eeb09fcd839e82a2171ab71f7c
+            org.opencontainers.image.revision=${{ github.sha }}
 
   publish:
     name: Publish the multi-platform image
